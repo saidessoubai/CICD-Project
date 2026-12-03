@@ -33,9 +33,17 @@ pipeline {
                     usernameVariable: 'DOCKER_USER',
                     passwordVariable: 'DOCKER_PASSWORD'
                 )]) {
-                    bat 'docker login -u "%DOCKER_USER%" -p "%DOCKER_PASSWORD%"'
+                    bat 'echo %DOCKER_PASSWORD% | docker login -u "%DOCKER_USER%" --password-stdin'
                     bat 'docker push %IMAGE_NAME%:latest'
                 }
+            }
+        }
+
+        stage('Check Kubernetes') {
+            steps {
+                bat 'kubectl config current-context'
+                bat 'kubectl cluster-info'
+                bat 'kubectl get nodes'
             }
         }
 
